@@ -1,0 +1,178 @@
+*************** Kubernative lab *************
+*********** Master node configuration ********
+# ping www.google.com
+# ping www.redhat.com
+# apt install net-tools -y
+# vi /etc/netplan/99_config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens37:
+      addresses:
+        - 192.168.22.1/24
+
+# vi /etc/fstab
+# mount -a
+# swapoff -a
+# swapoff -s
+
+set version
+# KUBERNETES_VERSION=v1.33
+# CRIO_VERSION=v1.33
+
+Distributions using deb packages
+Add the Kubernetes repository
+curl -fsSL https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/kubernetes.list
+
+Add the CRI-O repository
+curl -fsSL https://download.opensuse.org/repositories/isv:/cri-o:/stable:/$CRIO_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://download.opensuse.org/repositories/isv:/cri-o:/stable:/$CRIO_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/cri-o.list
+# apt update -y
+# apt install -y cri-o kubelet kubeadm kubectl
+# apt install cri-tools -y
+# systemctl enable --now crio.service
+# systemctl status crio.service
+
+ Bootstrap a cluster
+# modprobe br_netfilter
+# sysctl -w net.ipv4.ip_forward=1
+
+# systemctl enable --now kubelet
+# systemctl status kubelet.service
+# kubeadm init --apiserver-advertise-address=192.168.22.1 --pod-network-cidr=192.168.0.0/16
+Copy the token
+kubeadm join 192.168.22.1:6443 --token lau35k.b49m11rpwv6q0dn5 \
+        --discovery-token-ca-cert-hash sha256:e0e9c8df0bdc60a58998a5bbba355035cda7c69fedbbed6c1501d1f5da6c0685
+# crictl images
+# crictl ps
+# netstat -antlpu | grep 6443 
+# systemctl status kubelet.service
+
+To start using your cluster, you need to run the following as a regular user:
+
+ # mkdir -p $HOME/.kube
+ # sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+ # sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+Alternatively, if you are the root user, you can run:
+
+ # export KUBECONFIG=/etc/kubernetes/admin.conf
+
+
+# kubectl get nodes
+
+Now go to worker node 1 and run the tocken 
+kubeadm join 192.168.22.1:6443 --token lau35k.b49m11rpwv6q0dn5 \
+        --discovery-token-ca-cert-hash sha256:e0e9c8df0bdc60a58998a5bbba355035cda7c69fedbbed6c1501d1f5da6c0685
+
+# kubectl get nodes
+# curl https://raw.githubusercontent.com/projectcalico/calico/v3.32.1/manifests/calico.yaml -O
+# kubectl create -f calico.yaml
+# kubectl get nodes
+# kubectl get pod -A
+# kubectl run my-nginx-pod --image=nginx
+# kubectl get pod
+# kubectl get pod -o wide
+
+Now got to worker node 1 and check the images
+# crictl images
+# crictl ps
+
+# kubectl get pod
+# kubectl delete pod my-nginx-pod  { to delete a pod }
+
+# kubectl get ns
+# kubectl create ns radical
+# cubeclt get ns
+#  kubectl delete namespace radical
+
+# kubectl run demo --image=nginx -n radical
+# kubectl run demo --image=nginx -n radical -o wide 
+#  crictl exec -it d172d8379784a sh  { to login under container in woeker node 1 }
+
+
+
+== > Go to kubernative.io 
+Running an example ReplicationController
+This example ReplicationController config runs three copies of the nginx web server.
+
+
+#  vi rc.yaml
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: nginx
+spec:
+  replicas: 3
+  selector:
+    app: nginx
+  template:
+    metadata:
+      name: nginx
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+
+
+# watch kubectl get pod -A     { open a dubliicate session and monitory the container }
+#  kubectl apply -f rc.yaml  
+#  kubectl get pod
+# kubectl describe pod nginx-7pbpf
+
+# kubectl get pod -o wide
+#  watch kubectl get pod     { open a dubliicate session and monitory the container }
+#  kubectl get pod
+#  kubectl delete pod nginx-b9htz
+# kubectl delete pod --all
+
+
+
+
+
+********* Now login to worker node 1 **********
+# apt install net-tools -y
+# vi /etc/fstab
+# mount -a
+# swapoff -a 
+set version
+# KUBERNETES_VERSION=v1.33
+# CRIO_VERSION=v1.33
+
+Distributions using deb packages
+Add the Kubernetes repository
+curl -fsSL https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/$KUBERNETES_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/kubernetes.list
+
+Add the CRI-O repository
+curl -fsSL https://download.opensuse.org/repositories/isv:/cri-o:/stable:/$CRIO_VERSION/deb/Release.key |
+    gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://download.opensuse.org/repositories/isv:/cri-o:/stable:/$CRIO_VERSION/deb/ /" |
+    tee /etc/apt/sources.list.d/cri-o.list
+# apt update -y
+# apt install -y cri-o kubelet kubeadm kubectl
+# apt install cri-tools -y
+# systemctl enable --now crio.service
+# systemctl status crio.service
+# modprobe br_netfilter
+# sysctl -w net.ipv4.ip_forward=1
+ { run the tocker }
+ kubeadm join 192.168.22.1:6443 --token lau35k.b49m11rpwv6q0dn5         --discovery-token-ca-cert-hash sha256:e0e9c8df0bdc60a58998a5bbba355035cda7c69fedbbed6c1501d1f5da6c0685
+
+

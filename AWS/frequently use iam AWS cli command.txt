@@ -1,0 +1,36 @@
+********frequently use iam AWS cli command***********
+
+command to list user in aws cli command
+
+1).$ aws iam list-users
+
+command to create user in aws command
+
+2)$ aws iam create-user --user-name alex 
+
+command to create iam group in aws
+
+3)$aws iam create-group --group-name admins
+
+command to list iam group 
+
+4)$aws iam list-groups
+
+command to add iam user to iam group
+
+5)$aws iam add-user-to-group --user-name alex --group-name admins
+
+command to list all user inside iam group
+
+6)$aws iam get-group --group-name admins
+
+how to attch policy to iam user
+
+7)$  aws iam attach-user-policy --policy-arn 
+
+arn:aws:iam::aws:policy/AmazonEC2ReadonlyAccess --user-name alex
+
+how to create user consol login password
+
+8)$aws iam create-login-profile --user-name alex --password redhat@123
+

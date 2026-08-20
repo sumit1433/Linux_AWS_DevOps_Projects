@@ -1,0 +1,36 @@
+************sop for cross account role based access in aws*********
+
+>>>>working trusting A/C......your..AC....no...966127384272.........sumit
+
+make a role...name poc_role...trusted 12 AC...165626609029....required to make this role
+
+2.copy role name :-poc_role
+            ARN:-arn:aws:iam::165626609029:role/poc_role      
+
+3.attach policy to role to give it limited permission >> A)Ec2_read_only and b)S3_read_only
+
+4)now you work completed in trusting account fo to trusted Account ask your friend to work now
+
+
+>>>>Trusted AC...your friend A/c...165626609029..swapnil
+
+1)create_poc_user_HP add in below group......dask board url https://966127384272.signin.aws.amazon.com/console
+2)create_poc_group_HP..add the above user to this group
+3)create policy...assume role...STS...assume/role....Specific :- resource...Arn for poc_role created above
+4)Attach the above policy to poc group_HP
+5)poc_user_hp...login Trusted own logins
+
+
+
+need to share the role arn
+>>>arn:aws:iam::966127384272:role/db_oracle_role
+
+
+
+
+
+
+
+
+
+ 

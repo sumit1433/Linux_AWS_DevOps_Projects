@@ -1,0 +1,184 @@
+*******************Error 15: File Not Found in RHEL 6/GRUB Legacy*************
+
+Step 1: Go to the /boot directory
+#cd /boot
+
+Step 2: List files with details
+#ll -h
+#ls -lh
+-rw-r--r-- 1 root root 3.2M Jan 10  vmlinuz-2.6.32-754.el6.x86_64
+-rw-r--r-- 1 root root  28M Jan 10  initramfs-2.6.32-754.el6.x86_64.img
+drwx------ 2 root root 4.0K Jan 10  grub
+
+Step 3: Find which RPM package owns the kernel
+#rpm -qf /boot/vmlinuz-2.6.32-754.el6.x86_64
+kernel-2.6.32-754.el6.x86_64
+
+Step 4: Check the kernel file size
+#du -sh /boot/vmlinuz-2.6.32-754.el6.x86_64
+3.2M    /boot/vmlinuz-2.6.32-754.el6.x86_64
+
+Step 5: If you get an I/O Error
+Input/output error
+.The kernel file cannot be read.
+.The disk may have bad sectors.
+.The filesystem may be corrupted.
+.The /boot partition may be damaged.
+
+Step 6: Reboot the system
+#init 6
+
+##################################################################################################
+
+Step 1: Power on the VM
+Power ON
+        │
+        ▼
+Boot Menu
+        │
+        ▼
+Select CD-ROM Device
+        │
+        ▼
+Press Enter
+Step 2: Enter Rescue Mode
+Troubleshooting
+        │
+        ▼
+Rescue Installed System
+        │
+        ▼
+Press Enter
+Step 3: Select Language
+English
+        │
+        ▼
+Press Enter
+Step 4: Select Keyboard
+US
+        │
+        ▼
+Press Enter
+Step 5: Network Configuration
+Configure Network?
+        │
+        ▼
+No
+        │
+        ▼
+Continue
+
+########################################################################################################
+
+
+*********************       
+| Command                                                               | Meaning                |                                                                                                   |
+| --------------------------------------------------------------------- | -----------------------| --------------------------------------------------------------------------------------------------
+| #cd /boot                                                            | Change directory        |                                                 
+| #pwd                                                                 | Print working directory |                                                                                     
+| #chroot /mnt/sysimage/                                               | Change root             |                                                   
+| #cd /boot                                                            | Change directory        |                                                        
+| #ls -l *                                                             | List files              |                                                                     
+| #df -hT                                                              | Disk usage              |                                                            
+| #ls -l                                                               | List files              |                                                                 
+| #file *                                                              | File type               |                                         
+| #rpm -qf /boot/vmlinuz-*                                             | Query package           | 
+| #ls -l /mnt                                                          | List directory          |                                                                        
+| #mount /dev/cdrom /mnt                                               | Mount media             | 
+| #df -hT                                                              | Verify mount            |                                                                    
+| #ls /mnt                                                             | List mounted media      |                                                                      
+| #rpm -V kernel-2.6.32-754                                            | Verify package          |                                           
+| #rpm -ivh --replacepkgs /mnt/Packages/kernel-2.6.32-754.el6.i686.rpm | Reinstall package       |                                           
+| #pwd                                                                 | Print directory         |                                            
+| #ls -l                                                               | List files              |                                                                            
+| #file *                                                              | Check file types        |                                                                          
+| #init 6                                                              | Restart                 |                                                                  
+| #reboot                                                              | Restart                 |                                                                        
+| #cd /mnt/Packages                                                    | Change directory        |
+| #ls kernel*                                                          | List kernel RPMs        |                                                                             
+| #rpm -qf /boot/vmlinuz-*                                             | Query package           |                                                         
+| #rpm -ivh /mnt/Packages/kernel-2....rpm                              | Install kernel          |                                                                
+| #rpm -ivh --force /mnt/Packages/kernel-2....rpm                      | Force install           |                                                    
+| #cd /boot                                                            | Change directory        |                                                                    
+| #file *                                                              | Verify files            |                                                                                   
+| #exit                                                                | Exit chroot             |                                                            
+| #reboot                                                              | Restart                 |                           
+#####################################################################################################
+
+Step 1: Boot into Rescue Mode
+Power ON
+    ↓
+Boot from DVD/ISO
+    ↓
+Rescue Installed System
+    ↓
+Continue
+
+Step 2: Enter the installed system
+#chroot /mnt/sysimage
+
+Step 3: Mount the DVD
+#mount /dev/sr0 /mnt
+
+Step 4: Go to the Packages directory
+#cd /mnt/Packages
+
+Step 5: Find the kernel RPM
+#ls kernel*
+kernel-2.6.32-754.el6.x86_64.rpm
+
+Step 6: Reinstall the kernel
+#rpm -ivh --replacepkgs kernel-2.6.32-754.el6.x86_64.rpm
+Preparing...                ########################################### [100%]
+Updating / installing...
+1:kernel-2.6.32-754.el6.x86_64 ######################################## [100%]
+
+Step 7: Verify the boot files
+#cd /boot
+#ls -lh
+vmlinuz-2.6.32-754.el6.x86_64
+initramfs-2.6.32-754.el6.x86_64.img
+System.map-2.6.32-754.el6.x86_64
+
+Step 8: Exit and reboot
+#exit
+#reboot
+
+#######################  Flow Chart  ###############
+Power ON
+    │
+Boot Menu
+    │
+CD-ROM Device
+    │
+Rescue Installed System
+    │
+English
+    │
+US Keyboard
+    │
+Network → No
+    │
+Continue
+    │
+chroot /mnt/sysimage
+    │
+cd /boot
+    │
+Check vmlinuz
+    │
+Missing?
+    │
+Mount DVD (/dev/sr0)
+    │
+cd /mnt/Packages
+    │
+Install kernel RPM
+    │
+Verify /boot files
+    │
+Check grub.conf
+    │
+exit
+    │
+reboot

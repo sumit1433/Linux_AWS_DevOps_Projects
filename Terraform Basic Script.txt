@@ -1,0 +1,395 @@
+             *****************Terraform Basic Scripts,to check Terraform state file & Import*****************************
+1) To Launch basic Linux EC2 instance
+#mkdir basic_linux_ec2
+#cd basic_linux_ec2
+#nano ec2_linux.tf
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.10.0"
+    }
+  }
+}
+
+provider "aws" {
+  region     = "ap-south-1"
+  access_key = ""
+  secret_key = ""
+}
+
+resource "aws_instance" "web" {
+  ami           = "ami-0d351f1b760a30161"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "Linux-EC2"
+  }
+}
+
+_________________________________________________________________________________________
+
+Now, to launch multiple ec2 instance run below script
+
+#nano ec2_linux.tf
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.10.0"
+    }
+  }
+}
+
+provider "aws" {
+  region     = "ap-south-1"
+  access_key = ""
+  secret_key = ""
+}
+
+resource "aws_instance" "web1" {
+  ami           = "ami-0d351f1b760a30161"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "first_ec2"
+  }
+}
+
+resource "aws_instance" "web2" {
+  ami           = "ami-0d351f1b760a30161"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "second_ec2"
+  }
+}
+=========================================================================
+
+2) To Launch Windows Instance
+#mkdir WindowsEC2
+#cd  WindowsEC2
+#nano WindowsEC2.tf
+
+provider "aws"{
+profile="terraform_user"
+access_key=""
+secret_key=""
+region="ap-south-1"
+}
+
+resource "aws_instance" "example"{
+ami=""
+tags={
+Name="Windows-instance"
+}
+instance_type="t3.micro"
+key_name="terraform-windows"
+security_groups=["${aws_security_group.allow_rdp.name}"]
+}
+
+resource "aws_security_group" "allow_rdp"{
+name="allow_rdp"
+description ="allow rdp traffic"
+
+ingress{
+from_port=3389   # by default, windows server listens to TCP port 3389 for RDP
+to_port=3389
+protocol="tcp"
+
+cidr_blocks=["0.0.0.0/0"]
+}
+}
+_________________________________________________________________________________________
+
+  #terraform init
+   #ls -a
+    #terraform validate
+   #terraform fmt
+   #terraform plan
+  #terraform apply
+   #terraform destroy
+_________________________________________________________________________________________________________
+
+3) To Launch Linux Instance
+
+[root@terraformsrv terra_project]# mkdir LinuxEC2
+[root@terraformsrv terra_project]#
+[root@terraformsrv terra_project]#
+[root@terraformsrv terra_project]#
+[root@terraformsrv terra_project]# ls
+LICENSE.txt  LinuxEC2  WindowsEC2.tf  aws  awscliv2.zip  terraform.tfstate  terraform.tfstate.backup
+[root@terraformsrv terra_project]# cd LinuxEC2/
+[root@terraformsrv LinuxEC2]#
+[root@terraformsrv LinuxEC2]#
+[root@terraformsrv LinuxEC2]# nano LinuxEC2.tf
+[root@terraformsrv LinuxEC2]#
+[root@terraformsrv LinuxEC2]#
+[root@terraformsrv LinuxEC2]# cat LinuxEC2.tf
+provider "aws" {
+  profile    = "terraform_user"
+  access_key = ""
+  secret_key = ""
+  region     = "ap-south-1"
+}
+
+resource "aws_instance" "example" {
+  ami           = ""
+  instance_type = "t3.micro"
+  key_name      = "terraform-linux"
+
+  tags = {
+    Name = "Linux-instance"
+  }
+
+  security_groups = [
+    "${aws_security_group.allow_ssh.name}"
+  ]
+}
+
+resource "aws_security_group" "allow_ssh" {
+  name        = "allow_ssh"
+  description = "allow ssh traffic"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+_______________________________________________________________________________________________________
+
+4) Create S3 Bucket
+
+#mkdir Create_Bucket
+#cd Create_Bucket
+#nano bucket.tf
+#cat bucket.tf
+provider "aws" {
+  region     = "ap-south-1"
+  access_key = ""
+  secret_key = ""
+}
+
+resource "aws_s3_bucket" "example" {
+  bucket = "my-unique-bucket-20250918-xyz123" # Must be globally unique
+
+  tags = {
+    Name        = "MyS3Bucket"
+    Environment = "Dev"
+  }
+}
+____________________________________________________________________________________________________
+
+5) Create IAM User With S3 Permissions
+#mkdir iam_user
+#cd iam_user
+#nano iam_user_permission.tf
+#cat iam_user_permission.tf
+
+provider "aws" {
+  region     = "ap-south-1"
+  access_key = ""
+  secret_key = ""
+}
+
+# 1. Create IAM User
+resource "aws_iam_user" "s3_user" {
+  name = "terraform-s3-user"
+}
+
+# 2. Attach IAM Policy (AmazonS3FullAccess)
+resource "aws_iam_user_policy_attachment" "s3_access" {
+  user       = aws_iam_user.s3_user.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+}
+
+# 3. Create Access Keys for the User (Optional)
+resource "aws_iam_access_key" "s3_user_key" {
+  user = aws_iam_user.s3_user.name
+}
+
+# 4. Output Access Key and Secret
+output "access_key_id" {
+  value = aws_iam_access_key.s3_user_key.id
+}
+
+output "secret_access_key" {
+  value     = aws_iam_access_key.s3_user_key.secret
+  sensitive = true
+}
+___________________________________________________________________________________________________
+
+6)Create VPC
+#mkdir basic_vpc
+#cd basic_vpc
+#nano vpc.tf
+#cat vpc.tf
+provider "aws" {
+  region     = "ap-south-1"
+  access_key = ""
+  secret_key = ""
+}
+
+# 1. VPC
+resource "aws_vpc" "my_vpc" {
+  cidr_block = "10.0.0.0/16"
+
+  tags = {
+    Name = "my-basic-vpc"
+  }
+}
+
+# 2. Public Subnet
+resource "aws_subnet" "public_subnet" {
+  vpc_id                  = aws_vpc.my_vpc.id
+  cidr_block              = "10.0.1.0/24"
+  map_public_ip_on_launch = true
+  availability_zone       = "ap-south-1a"
+
+  tags = {
+    Name = "my-public-subnet"
+  }
+}
+
+# 3. Internet Gateway
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  tags = {
+    Name = "my-internet-gateway"
+  }
+}
+
+# 4. Route Table
+resource "aws_route_table" "public_rt" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name = "my-public-route-table"
+  }
+}
+
+# 5. Associate Subnet with Route Table
+resource "aws_route_table_association" "public_association" {
+  subnet_id      = aws_subnet.public_subnet.id
+  route_table_id = aws_route_table.public_rt.id
+}
+
+______________________________________________________________________________________________________
+
+
+**How to Import Manual Ec2 instance via  Terraform
+
+Steps:- 1) Create manual ec2 instance
+copy instance id & instance name
+
+Step 2) Go to terraform server 
+
+    #cd /root/terra_project
+    #mkdir linux_manual_ec2
+     #cd linux_manual_ec2
+    #nano ec2_manual.tf
+provider "aws" {
+  region                   = "ap-south-1"
+  profile                  = "terraform_user"
+  shared_credentials_files = ["/root/.aws/credentials"]
+}
+
+resource "aws_instance" "ec2_example" {
+}
+
+#ls -l /root/.aws/
+#cat /root/.aws/credentials
+#terraform init
+#terraform import aws_instance.ec2_example i-0a6d802006ee9828a
+#terraform state list
+#terraform state show aws_instance.ec2_example
+
+**How to terminate manual ec2 instance via terraform**
+Open the ec2_manual.tf via nano editor
+#nano ec2_manual.tf           {add below entry to last}
+ ami                    = "ami-01a18c38ece67e620"
+  instance_type          = "t3.micro"
+  subnet_id              = "subnet-0b8aef6d2e72f7936"
+  key_name               = "Terraform_Key"
+  vpc_security_group_ids = ["sg-0777b860836ba2ed9"]
+
+  tags = {
+    Name = "Linux-Server1"
+  }
+}
+
+then save this file using ctrl+x
+
+and then run below command 
+#terraform plan
+#terraform destroy -target=aws_instance.ec2_example  ---->{to terminate manual ec2 instance via terraform}
+
+________________________________________________________________________________________________________
+
+**How to Import aws S3 bucket to terraform***
+
+Step 1) Create manual S3 bucket
+Step 2) Go to terraform server 
+
+    #mkdir   s3_manual_bucket
+     #cd s3_manual_bucket
+#nano s3_manual.tf
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.10.0"
+    }
+  }
+}
+
+provider "aws" {
+  region                   = "ap-south-1"
+  profile                  = "terraform_user"
+  shared_credentials_files = ["/root/.aws/credentials"]
+}
+
+resource "aws_s3_bucket" "mybucket" {
+}
+
+#terraform init     ------------>Initialize Terraform
+#terraform import aws_s3_bucket.<resource_name> <bucket-name>   ------>Import bucket
+#terraform import aws_s3_bucket.mybucket my-dinesh-12345678         
+#terraform state list           ---------------->Check imported resource
+#terraform state show aws_s3_bucket.mybucket   --------------->To show bucket details
+#terraform show  ------------->to show terraform details 
+
+**How to delete manual s3 bucket  via terraform**
+Open the s3_manual.tf via nano editor
+go to second last line 
+add below line 
+bucket = "your-bucket-name"
+
+then save this file using ctrl+x
+and then run below command 
+#terraform plan
+#terraform destroy -target=aws_s3_bucket.mybucket  ---->{to delete manual s3 bucket via terraform}
+#ls
+and then go to aws console choose s3 service there is no bucket 
+======================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,118 @@
+### FIREWALL ###
+
+# firewall-cmd --state        	[to check the firewall status]
+# systemctl stop firewalld   	 [to stop the firewall ]
+# firewall-cmd --state
+not running
+	
+# systemctl start firewalld    	[to start the firewall ]
+# firewall-cmd --state
+running
+
+# firewall-cmd --list-all	[to show firewall rules]
+
+** how to allow ftp service in firewall?
+
+# firewall-cmd --permanent --add-service=ftp     [to allow ftp service]
+success
+
+# firewall-cmd --reload      			 [to refersh the new rule]
+# firewall-cmd --list-all			 [to check firewall rules]
+
+** how to deny ftp service in firewall?
+
+# firewall-cmd --permanent --remove-service=ftp   [to deny ftp service]
+success
+
+# firewall-cmd --reload				  [to refersh the rule]
+# firewall-cmd --list-all                         [to check firewall rules]
+
+** how to allow multiple service in firewall?
+# firewall-cmd --permanent --add-service={ftp,http}
+success
+
+# firewall-cmd --reload
+# firewall-cmd --list-all
+
+** how to deny multiple service in firewall?
+# firewall-cmd --permanent --remove-service={ftp,http}
+success
+
+# firewall-cmd --reload
+# firewall-cmd --list-all
+
+** how to allow port in firewall ?
+
+# firewall-cmd --permanent --add-port=21/tcp     [to allow ftp port number]
+success
+# firewall-cmd --reload
+# firewall-cmd --list-all
+
+** how to allow and deny multiple port in firewall?
+
+# firewall-cmd --permanent --add-port={21/tcp,80/tcp}
+success
+# firewall-cmd --permanent --remove-port={21/tcp,80/tcp}
+success
+
+** how to block ICMP protocol in firewall?
+
+# firewall-cmd --permanent --add-icmp-block=echo-request    [to block ICMP]
+success
+# firewall-cmd --reload
+success
+# firewall-cmd --list-all
+
+** how to allow ICMP protocol in firewall?
+
+# firewall-cmd --permanent --remove-icmp-block=echo-request
+success
+[root@localhost ~]# firewall-cmd --reload
+success
+[root@localhost ~]# firewall-cmd --list-all
+
+** how to block/reject single IP address for all services ?
+
+# firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.1 reject'
+success
+
+[root@localhost ~]# firewall-cmd --reload
+[root@localhost ~]# firewall-cmd --list-all
+
+** how to block/reject network for all services ?
+
+# firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.0/24 reject'
+success
+
+[root@localhost ~]# firewall-cmd --reload
+[root@localhost ~]# firewall-cmd --list-all
+
+
+** how to allow ip address?
+
+# firewall-cmd --permanent --remove-rich-rule='rule family=ipv4 source address=192.168.0.1 reject'
+success
+
+[root@localhost ~]# firewall-cmd --reload
+[root@localhost ~]# firewall-cmd --list-all
+
+** how to block service for single address or network address?
+
+# firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.1 service name=ftp reject'
+success
+[root@localhost ~]# firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.0/24 service name=ftp reject'
+
+[root@localhost ~]# firewall-cmd --reload
+[root@localhost ~]# firewall-cmd --list-all
+
+** how to allow service for single address or network address?
+
+# firewall-cmd --permanent --remove-rich-rule='rule family=ipv4 source address=192.168.0.1 service name=ftp reject'
+success
+# firewall-cmd --permanent --remove-rich-rule='rule family=ipv4 source address=192.168.0.0/24 service name=ftp reject'
+
+# firewall-cmd --reload
+# firewall-cmd --list-all
+
+==============================================
+done

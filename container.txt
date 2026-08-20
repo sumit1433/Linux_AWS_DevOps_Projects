@@ -1,0 +1,164 @@
+******* Docker installation ( alpine ) ******** i.e ( dockerhub )
+
+# dnf remove docker docker-client docker-client-latest docker-common docker-latest docker-latest-logrotate docker-logrotate docker-engine podman runc
+
+# dnf -y install dnf-plugins-core
+
+# dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+
+# dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# podman -v
+# systemctl start docker.service 
+# systemctl enable --now docker
+# systemctl status docker.service 
+
+# netstat -anp | grep docker
+
+# yum install docker-ce.x86_64 -y
+
+# docker images
+# docker image ls
+# docker ps
+# docker ps -a
+# docker container ps -a
+# docker info 
+
+#########################################
+
+search in browser dockerhub
+==> alpine ( search for image alpine image )
+click on image and copy this 
+
+# docker pull alpine:3.23.5
+# docker images
+# docker inspect fd791d74b689
+# docker run -it --name c1 alpine:3.23.5 /bin/sh
+# docker top c1
+# docker rm c1  ==>( image name )
+# docker stop c1
+# docker rmi alpine:3.23.5
+
+###################################
+
+how to create tar 
+# docker save -o alpine.tar alpine:3.23.5
+# docker load -i alpine.tar  ==> run on client
+
+# docker rmi alpine:3.23.5
+
+==> ctrl pq
+###############################################
+
+for almalinux ( search on brouser )
+
+
+
+################################################
+
+# docker image list
+# docker run almalinux:10-kitten-minimal-20260602
+# docker images
+# docker ps -a
+# docker inspect 2ae4a729d6c1
+# docker rename almalinux c1  ==> rename the container name 
+
+
+######################################
+( for rocky Linux )
+
+# docker pull rockylinux/rockylinux:10-ubi-micro
+# dockerdocker inspect f35620daf85d
+ images
+ 
+# docker run -it --name c2 f35620daf85d /bin/sh  
+# cat /etc/os-release  ==>run inside continer
+# docker ps -a           
+# docker exec -it c2 /bin/sh
+# ctrl pq
+
+######################################
+to delete docker images and container
+
+# docker rm -f c2 
+# docker rmi ubuntu:latest 
+# docker stop c2  ==> to stop container
+# docker start c2
+
+###################
+docker pull ubuntu
+
+
+###################
+{ to login }
+
+# docker attach c1  
+# docker exec -it c1 /bin/bash
+
+to create file from outside
+# docker exec c1 touch file2
+
+to copy from local to docker 
+# docker cp radical c1:/tmp
+
+to copy from docker to local
+# docker cp c1:/tmp/xyzfile .
+
+to docker rename
+# docker rename thirsty_bardeen newcon1
+
+
+############################################
+
+to mount a OS dir mapping
+
+# [root@rhel9 data] # docker run -it --name hostcon1 -v /opt/data:/datac1 --privileged=true 53958ec7b67c /bin/bash
+
+
+to mount volume
+
+# docker volume ls
+# docker volume create volume1
+# /var/lib/docker/volumes/volume1/_data  [ volume are store in this path ]
+# [root@rhel9 _data]# docker run -it --name hostcon2 -v volume1:/volume1 --privileged=true 53958ec7b67c /bin/bash
+
+# docker volume rm volume1  { to delete volume }
+
+
+********************* docker file ***********
+[root@rhel9 ~]# vi Dockerfile
+FROM alpine:latest
+
+CMD ["echo", "Hello World"]
+
+# docker build -t alpine-hello-image .
+# docker images
+# docker run alpine-hello-image:latest
+# docker run alpine-hello-image:latest echo classover
+
+
+
+[root@rhel9 ~]# cat Dockerfile 
+FROM nginx:latest
+
+LABEL Maintainer="Dinesh"
+
+COPY index.html /usr/share/nginx/html/index.html
+
+EXPOSE 8085
+
+CMD ["nginx", "-g", "daemon off;"]
+
+
+
+#[root@rhel9 ~]# cat index.html 
+***** THIS IS NGINX WEB PAGE IS COMING FROM CONTAILNER *******
+
+# [root@rhel9 ~]# docker images
+# [root@rhel9 ~]# docker run -d --name nginx-web-1 -p 8085:80 nginx-web-image
+# docker ps
+# docker logs nginx-web-1 -f { to check docker logs }
+
+
+
+

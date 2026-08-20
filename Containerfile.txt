@@ -1,0 +1,7 @@
+FROM almalinux:9
+
+RUN dnf -y install httpd && dnf clean all
+
+EXPOSE 80
+
+CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]

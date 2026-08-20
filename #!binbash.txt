@@ -1,0 +1,9 @@
+#!/bin/bash
+
+yum install httpd -y
+
+echo "********THIS webpage is coming from node & ip $(hostname)*********" >/var/www/html/index.html
+
+systemctl enable --now httpd
+
+exit

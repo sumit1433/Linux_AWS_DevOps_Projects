@@ -1,0 +1,31 @@
+***********SOP for AWs Organisation*********
+1)requester or creater or inviter...12 digit A/c no..your own 966127384272
+2)IAM ...create an aws organisation
+3)Hirearchy.......OU...organistaion unit
+4)Make an invaitation to invite..and ask your friend to accept it
+5)put him into an OU
+6)Now make and SCP..to deny ec2 access
+
+
+****(search in google )scp policy to restrict user from leaving an organization
+****Prevent Users from Leaving AWS Organizations
+****json script
+
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "organizations:LeaveOrganization"
+            ],
+            "Resource": "*",
+            "Effect": "Deny"
+        }
+    ]
+}
+
+
+Invitee...12 digit A/c...your friend..... 118669550979 ...email id.. rohanjaiswar2425@gmail.com
+
+
+
