@@ -1,4 +1,5 @@
-***Configuration of Mariadb-Server in RHEL-8 Created By Dinesh Patel***
+***Configuration of Mariadb-Server in RHEL-8***
+
 Take a Snapshot 
 snapshot name is :-before_installation_mariadb-server
 __________________________________________________________
