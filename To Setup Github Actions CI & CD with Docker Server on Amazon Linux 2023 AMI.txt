@@ -169,7 +169,7 @@ we all steps perform on ec2-user
 Step 8:- SSH Key Setup on docker server
         $ssh-keygen -t rsa
 		Public key:
-		$cat ~/.ssh/id_rsa.pub
+		$cat ~/.ssh/id_rsa.pub  ---->copy this and paste to authorized_keys (do it for ec2-user)
 		$cd .ssh
 Add:    $vi ~/.ssh/authorized_keys
 Permission:   $chmod 700 ~/.ssh
@@ -222,6 +222,9 @@ Password
 Step 16:- Go to github dashboard 
 Click on docker-ec2-deploy-->.github/workflows--->Actions--->Select Running Job
 once job is successfully completed
+
+
+####################
 
 Step 17:- Go to Docker Server 
 and run below command via ec2-user
